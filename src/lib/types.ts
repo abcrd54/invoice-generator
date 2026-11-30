@@ -50,6 +50,8 @@ export interface InvoiceData {
   taxRate: number;
   diskon: number;
   ongkir: number;
+  /** potongan khusus ongkir (dokumen lama tidak punya field ini) */
+  diskonOngkir?: number;
   notes: string;
   payment: {
     method: string;

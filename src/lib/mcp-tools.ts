@@ -63,7 +63,8 @@ Untuk type "invoice", data = {
   billTo: {name, phone, address}  (name wajib),
   sendTo?: {name, phone, address} (jika tidak diisi = sama dengan billTo),
   items: [{description, qty, rate}] (minimal 1),
-  ppnEnabled?: boolean (default true), diskon?: number, ongkir?: number, notes?: string,
+  ppnEnabled?: boolean (default true), diskon?: number, ongkir?: number,
+  diskonOngkir?: number (potongan khusus ongkir, tampil sebagai baris "Diskon Ongkir (x%)" di bawah Ongkir; maks = ongkir), notes?: string,
   date?: "YYYY-MM-DD" (default hari ini), dueDate? atau dueInDays? (default 30 hari),
   payment?: {bankName, bankAccount, bankHolder} (default dari profil), terms?: string[]
 }
@@ -90,6 +91,7 @@ Untuk layout "generic", data = { values: { <key field>: nilai, ... }, items?: [.
             ppnEnabled: { type: 'boolean' },
             diskon: { type: 'number' },
             ongkir: { type: 'number' },
+            diskonOngkir: { type: 'number', description: 'potongan khusus ongkir (rupiah), maks = ongkir' },
             notes: { type: 'string' },
             date: { type: 'string' },
             dueDate: { type: 'string' },

@@ -63,6 +63,7 @@ export const invoiceInput = z.object({
   taxRate: z.number().nonnegative().optional(),
   diskon: money.optional(),
   ongkir: money.optional(),
+  diskonOngkir: money.optional(),
   notes: z.string().optional(),
   payment: z
     .object({
@@ -151,6 +152,8 @@ export function normalizeInvoice(raw: unknown, profile: BusinessProfile): Invoic
   const taxAmount = Math.round(subtotal * (taxRate / 100));
   const diskon = input.diskon ?? 0;
   const ongkir = input.ongkir ?? 0;
+  const diskonOngkir = input.diskonOngkir ?? 0;
+  if (diskonOngkir > ongkir) throw new AppError('diskonOngkir tidak boleh lebih besar dari ongkir');
 
   return {
     date,
@@ -162,6 +165,7 @@ export function normalizeInvoice(raw: unknown, profile: BusinessProfile): Invoic
     taxRate,
     diskon,
     ongkir,
+    diskonOngkir,
     notes: input.notes ?? '',
     payment: {
       method: input.payment?.method ?? 'Bank Transfer',
@@ -172,7 +176,7 @@ export function normalizeInvoice(raw: unknown, profile: BusinessProfile): Invoic
     terms: input.terms ?? profile.default_terms,
     subtotal,
     taxAmount,
-    total: subtotal + taxAmount - diskon + ongkir,
+    total: subtotal + taxAmount - diskon + ongkir - diskonOngkir,
   };
 }
 

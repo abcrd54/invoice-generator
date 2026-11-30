@@ -186,6 +186,12 @@ export function InvoiceView({ number, status, data, biz }: { number: string; sta
               <span>+ {formatRupiah(data.ongkir)}</span>
             </div>
           )}
+          {(data.diskonOngkir ?? 0) > 0 && (
+            <div style={totalRow}>
+              <span>Diskon Ongkir ({Math.round(((data.diskonOngkir ?? 0) / data.ongkir) * 100)}%)</span>
+              <span>- {formatRupiah(data.diskonOngkir ?? 0)}</span>
+            </div>
+          )}
           <div style={{ ...totalRow, padding: '5px 0', fontSize: 15, fontWeight: 700, borderTop: '2px solid #222', marginTop: 4 }}>
             <span>TOTAL</span>
             <span>{formatRupiah(data.total)}</span>

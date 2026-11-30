@@ -38,6 +38,7 @@ export function DocumentEditor({ type, profile, doc, proofUrl }: Props) {
   const [ppnEnabled, setPpnEnabled] = useState(inv ? inv.ppnEnabled : true);
   const [diskon, setDiskon] = useState(String(inv?.diskon ?? 0));
   const [ongkir, setOngkir] = useState(String(inv?.ongkir ?? 0));
+  const [diskonOngkir, setDiskonOngkir] = useState(String(inv?.diskonOngkir ?? 0));
 
   // --- state generic ---
   const gen = doc && type.layout === 'generic' ? (doc.data as GenericData) : undefined;
@@ -70,6 +71,7 @@ export function DocumentEditor({ type, profile, doc, proofUrl }: Props) {
         ppnEnabled,
         diskon,
         ongkir,
+        diskonOngkir,
         notes,
         // pertahankan rekening & syarat milik dokumen ini (default dari profil untuk dokumen baru)
         payment: inv?.payment,
@@ -96,7 +98,7 @@ export function DocumentEditor({ type, profile, doc, proofUrl }: Props) {
       return null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, dueDate, billTo, sendTo, items, ppnEnabled, diskon, ongkir, notes, values, refInvoice, rekening, taxEnabled, prDiskon, biayaLain]);
+  }, [date, dueDate, billTo, sendTo, items, ppnEnabled, diskon, ongkir, diskonOngkir, notes, values, refInvoice, rekening, taxEnabled, prDiskon, biayaLain]);
 
   async function uploadProof(id: string, file: File) {
     const form = new FormData();
@@ -263,6 +265,10 @@ export function DocumentEditor({ type, profile, doc, proofUrl }: Props) {
             <div className="totals-row input-row">
               <span>Ongkir</span>
               <MoneyInput value={ongkir} onChange={setOngkir} />
+            </div>
+            <div className="totals-row input-row">
+              <span>Diskon Ongkir</span>
+              <MoneyInput value={diskonOngkir} onChange={setDiskonOngkir} />
             </div>
             <div className="totals-row total-final">
               <span>TOTAL</span>
