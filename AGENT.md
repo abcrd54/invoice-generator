@@ -18,6 +18,7 @@ Tools:
 | `update_document` | Ubah data / status (mis. `PAID` → stempel LUNAS) |
 | `attach_proof` | Lampirkan gambar bukti transfer ke Form Request Payment |
 | `upsert_document_type` | Buat jenis form baru dari contoh format |
+| `convert_quotation_to_invoice` | Jadikan quotation (penawaran) sebagai invoice baru |
 
 ### Hermes Agent
 Tambahkan server MCP HTTP di konfigurasi Hermes (`~/.hermes/config.yaml`), kurang lebih:

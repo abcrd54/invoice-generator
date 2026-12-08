@@ -113,7 +113,7 @@ export const documentTypeInput = z.object({
   name: z.string().min(1),
   description: z.string().default(''),
   number_prefix: z.string().min(1),
-  layout: z.enum(['generic', 'payment_request']).default('generic'),
+  layout: z.enum(['generic', 'payment_request', 'invoice']).default('generic'),
   fields: z.array(fieldDefSchema).default([]),
   has_items: z.boolean().default(false),
   defaults: z.record(z.string(), z.unknown()).optional(),
@@ -248,6 +248,11 @@ export function normalizeGeneric(raw: unknown, type: DocumentType): GenericData 
     subtotal,
     total: type.has_items ? subtotal : moneyTotal,
   };
+}
+
+/** Quotation memakai layout invoice, dengan judul & label tanggal sendiri. */
+export function isQuotation(type: Pick<DocumentType, 'slug'>): boolean {
+  return type.slug === 'quotation';
 }
 
 function titleFor(type: DocumentType, data: DocumentData): string {
@@ -455,6 +460,43 @@ export async function updateDocument(
   const { data: row, error } = await db.from('documents').update(patch).eq('id', existing.id).select('*').single();
   if (error) throw new AppError(error.message, 500);
   return row as DocumentRow;
+}
+
+/**
+ * Jadikan quotation sebagai invoice baru (data customer, item, PPN, diskon, ongkir disalin).
+ * Status quotation diubah ke ACCEPTED bila status itu ada di jenisnya.
+ */
+export async function convertQuotationToInvoice(
+  db: SupabaseClient,
+  idOrNumber: string,
+  source: 'web' | 'agent' = 'web',
+): Promise<{ quotation: DocumentRow; invoice: DocumentRow }> {
+  const quo = await getDocument(db, idOrNumber);
+  const type = await getType(db, quo.type);
+  if (!isQuotation(type)) throw new AppError(`${quo.number} bukan quotation`);
+  const q = quo.data as InvoiceData;
+  const ref = `Berdasarkan quotation ${quo.number}`;
+  const invoice = await createDocument(db, {
+    type: 'invoice',
+    source,
+    data: {
+      billTo: q.billTo,
+      sendTo: q.sendTo,
+      items: q.items.map(({ description, qty, rate }) => ({ description, qty, rate })),
+      ppnEnabled: q.ppnEnabled,
+      taxRate: q.taxRate,
+      diskon: q.diskon,
+      ongkir: q.ongkir,
+      diskonOngkir: q.diskonOngkir ?? 0,
+      notes: q.notes ? `${q.notes}\n${ref}` : ref,
+      payment: q.payment,
+      terms: q.terms,
+    },
+  });
+  const quotation = type.statuses.some((s) => s.value === 'ACCEPTED')
+    ? await updateDocument(db, quo.id, { status: 'ACCEPTED' })
+    : quo;
+  return { quotation, invoice };
 }
 
 export async function deleteDocument(db: SupabaseClient, idOrNumber: string): Promise<void> {

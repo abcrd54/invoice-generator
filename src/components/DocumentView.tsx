@@ -118,13 +118,27 @@ function Paper({ children }: { children: ReactNode }) {
   );
 }
 
-export function InvoiceView({ number, status, data, biz }: { number: string; status: string; data: InvoiceData; biz: BusinessProfile }) {
+export function InvoiceView({
+  number,
+  status,
+  data,
+  biz,
+  title = 'Invoice',
+  dueLabel = 'Jatuh Tempo',
+}: {
+  number: string;
+  status: string;
+  data: InvoiceData;
+  biz: BusinessProfile;
+  title?: string;
+  dueLabel?: string;
+}) {
   const isPaid = status === 'PAID';
   const terms = (data.terms ?? []).filter(Boolean);
 
   return (
     <Paper>
-      <Header biz={biz} title="Invoice" number={number} rows={[['Tanggal', formatDate(data.date)], ['Jatuh Tempo', formatDate(data.dueDate)]]} />
+      <Header biz={biz} title={title} number={number} rows={[['Tanggal', formatDate(data.date)], [dueLabel, formatDate(data.dueDate)]]} />
 
       <div style={{ display: 'flex', gap: 14, marginBottom: 12 }}>
         {(
@@ -415,7 +429,17 @@ export function DocumentView(props: {
   proofUrl?: string | null;
 }) {
   if (props.type.layout === 'invoice') {
-    return <InvoiceView number={props.number} status={props.status} data={props.data as InvoiceData} biz={props.biz} />;
+    const quo = props.type.slug === 'quotation';
+    return (
+      <InvoiceView
+        number={props.number}
+        status={props.status}
+        data={props.data as InvoiceData}
+        biz={props.biz}
+        title={quo ? 'Quotation' : 'Invoice'}
+        dueLabel={quo ? 'Berlaku Hingga' : 'Jatuh Tempo'}
+      />
+    );
   }
   if (props.type.layout === 'payment_request') {
     return <PaymentRequestView number={props.number} data={props.data as PaymentRequestData} biz={props.biz} proofUrl={props.proofUrl} />;

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { normalizeGeneric, normalizeInvoice, normalizePaymentRequest, shareUrl } from '@/lib/documents';
+import { isQuotation, normalizeGeneric, normalizeInvoice, normalizePaymentRequest, shareUrl } from '@/lib/documents';
 import { formatRupiah, todayISO } from '@/lib/format';
 import type { BusinessProfile, DocumentRow, DocumentType, GenericData, InvoiceData, Party, PaymentRequestData } from '@/lib/types';
 import { DocumentView } from './DocumentView';
@@ -121,6 +121,15 @@ export function DocumentEditor({ type, profile, doc, proofUrl }: Props) {
     setSaving(false);
   }
 
+  async function convertToInvoice() {
+    if (!doc || !confirm('Buat invoice baru dari quotation ini?')) return;
+    setError('');
+    const res = await withProgress(() => fetch(`/api/v1/documents/${doc.id}/convert`, { method: 'POST' }));
+    const json = await res.json();
+    if (!res.ok) return setError(json.error ?? 'Gagal membuat invoice');
+    startRefresh(() => router.push(`/documents/${json.invoice.id}`));
+  }
+
   async function doSave() {
     const res = await fetch(doc ? `/api/v1/documents/${doc.id}` : '/api/v1/documents', {
       method: doc ? 'PATCH' : 'POST',
@@ -174,7 +183,7 @@ export function DocumentEditor({ type, profile, doc, proofUrl }: Props) {
         </div>
         {type.layout === 'invoice' && (
           <div className="form-group">
-            <label>Jatuh Tempo</label>
+            <label>{isQuotation(type) ? 'Berlaku Hingga' : 'Jatuh Tempo'}</label>
             <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </div>
         )}
@@ -402,6 +411,11 @@ export function DocumentEditor({ type, profile, doc, proofUrl }: Props) {
           <a className="btn btn-success" href={`/p/${doc.share_token}`} target="_blank">
             🖨️ Cetak PDF
           </a>
+        )}
+        {doc && isQuotation(type) && (
+          <button className="btn btn-primary" onClick={convertToInvoice} disabled={saving || refreshing}>
+            🧾 Jadikan Invoice
+          </button>
         )}
         {doc && <DeleteButton id={doc.id} redirectTo="/" />}
       </div>

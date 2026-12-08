@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { decodeBase64Image, fetchImage, uploadProof } from './attachments';
 import {
   AppError,
+  convertQuotationToInvoice,
   createDocument,
   getDocument,
   getProfile,
@@ -36,12 +37,13 @@ const itemsSchema = {
   },
 };
 
-export const SERVER_INSTRUCTIONS = `Server dokumen bisnis Polyline: invoice dan Form Request Payment (req_ongkir, req_ads, dll).
+export const SERVER_INSTRUCTIONS = `Server dokumen bisnis Polyline: invoice, quotation (penawaran harga), dan Form Request Payment (req_ongkir, req_ads, dll).
 Alur kerja:
 1. Panggil list_document_types dulu untuk melihat jenis dokumen, field-nya, dan contoh format (example) dari user.
 2. Ubah permintaan user menjadi data terstruktur sesuai field, lalu create_document. Server yang menghitung subtotal, PPN, total, dan nomor dokumen — jangan hitung sendiri.
 3. Untuk form request payment, lampirkan bukti transfer dengan attach_proof jika user mengirim gambar.
 4. Balas user dengan nomor dokumen, total, dan url (halaman lihat/cetak) atau pdf_url (file PDF langsung).
+Quotation (type "quotation") memakai data yang sama dengan invoice; dueDate = berlaku hingga. Setelah customer setuju, pakai convert_quotation_to_invoice.
 Jika user memberi contoh format form baru, buat jenisnya dengan upsert_document_type (simpan contoh asli di "example").
 Semua uang dalam rupiah sebagai angka bulat. Tanggal format YYYY-MM-DD (zona WIB). Tanyakan ke user jika data wajib kurang, jangan mengarang.`;
 
@@ -159,10 +161,17 @@ Untuk layout "generic", data = { values: { <key field>: nilai, ... }, items?: [.
     },
   },
   {
+    name: 'convert_quotation_to_invoice',
+    description:
+      'Buat invoice baru dari sebuah quotation (customer, item, PPN, diskon, ongkir, diskon ongkir, catatan disalin; tanggal = hari ini). Status quotation diubah ke ACCEPTED. Mengembalikan quotation & invoice baru (nomor, total, url).',
+    inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'id atau nomor quotation' } }, required: ['id'] },
+  },
+  {
     name: 'upsert_document_type',
     description: `Buat atau perbarui jenis dokumen/form baru berdasarkan contoh format dari user.
 layout "payment_request": Form Request Payment (item + pajak + biaya lain + note + bukti transfer) — pakai ini untuk request pembayaran baru (mis. req_packing); fields boleh kosong; defaults mis. {"taxEnabled": true}.
 layout "generic": form bebas berbasis fields.
+layout "invoice": tampilan & data seperti invoice (Bill To/Send To, item, PPN, diskon, ongkir) — dipakai jenis "quotation"; fields kosong.
 fields: [{key, label, type, required?, options?, help?}], type salah satu: text, textarea, number, money, date, phone, select.
 has_items: true jika form punya daftar item (deskripsi/qty/harga). Simpan contoh asli dari user di "example".`,
     inputSchema: {
@@ -172,7 +181,7 @@ has_items: true jika form punya daftar item (deskripsi/qty/harga). Simpan contoh
         name: { type: 'string' },
         description: { type: 'string' },
         number_prefix: { type: 'string', description: 'mis. POLY/REQ-PCK' },
-        layout: { type: 'string', enum: ['generic', 'payment_request'] },
+        layout: { type: 'string', enum: ['generic', 'payment_request', 'invoice'] },
         defaults: { type: 'object', description: 'nilai default data saat dokumen dibuat' },
         fields: {
           type: 'array',
@@ -240,6 +249,10 @@ export async function callTool(db: SupabaseClient, name: string, args: Args): Pr
             : null;
       if (!img) throw new AppError('kirim image_url atau image_base64');
       return summarize(await uploadProof(db, str('id') ?? '', img.bytes, img.contentType));
+    }
+    case 'convert_quotation_to_invoice': {
+      const r = await convertQuotationToInvoice(db, str('id') ?? '', 'agent');
+      return { quotation: summarize(r.quotation), invoice: { ...summarize(r.invoice), data: r.invoice.data } };
     }
     case 'upsert_document_type':
       return { document_type: await upsertType(db, args) };
