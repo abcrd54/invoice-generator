@@ -307,12 +307,12 @@ export function PaymentRequestView({
   const rek = data.rekening && (data.rekening.bank || data.rekening.number || data.rekening.name) ? data.rekening : null;
   const rows: ReactNode[] = data.items.map((it, i) => (
     <tr key={i} style={{ borderBottom: line }}>
-      <td style={{ padding: '7px 4px' }}>{it.description}</td>
+      <td style={{ padding: '8px 8px' }}>{it.description}</td>
       <td style={{ textAlign: 'center' }}>{it.qty}</td>
-      <td style={{ padding: '0 10px' }}>
+      <td style={{ padding: '0 12px' }}>
         <RpCell amount={it.rate} />
       </td>
-      <td style={{ padding: '0 4px 0 10px' }}>
+      <td style={{ padding: '0 8px 0 12px' }}>
         <RpCell amount={it.amount} />
       </td>
     </tr>
@@ -320,31 +320,30 @@ export function PaymentRequestView({
   if (data.refInvoice) {
     rows.push(
       <tr key="ref" style={{ borderBottom: line }}>
-        <td colSpan={4} style={{ padding: '7px 4px', fontSize: 12 }}>INVOICE : {data.refInvoice}</td>
+        <td colSpan={4} style={{ padding: '8px 8px', fontSize: 12 }}>INVOICE : {data.refInvoice}</td>
       </tr>,
     );
   }
-  while (rows.length < 7) {
+  // baris kosong pengisi supaya tabel tidak terlalu pendek, tapi tetap muat 1 halaman
+  while (rows.length < 5) {
     rows.push(
-      <tr key={`pad${rows.length}`} style={{ borderBottom: line, height: 36 }}>
+      <tr key={`pad${rows.length}`} style={{ borderBottom: line, height: 34 }}>
         <td colSpan={4} />
       </tr>,
     );
   }
 
   const sumRow = (label: string, amount: number) => (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 12, fontSize: 14 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 150px', gap: 16, alignItems: 'baseline', fontSize: 14, padding: '3px 8px 3px 0' }}>
       <span>{label}</span>
-      <span style={{ fontSize: 11 }}>
-        <RpCell amount={amount} size={11} />
-      </span>
+      <RpCell amount={amount} size={14} />
     </div>
   );
 
   return (
     <div className="paper landscape">
-      <div style={{ display: 'flex', gap: '12mm', padding: '12mm 14mm', fontFamily: "'Segoe UI',Tahoma,Geneva,Verdana,sans-serif", color: '#111' }}>
-        <div style={{ flex: 1 }}>
+      <div style={{ display: 'flex', gap: '10mm', padding: '12mm 16mm', fontFamily: "'Segoe UI',Tahoma,Geneva,Verdana,sans-serif", color: '#111' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           {biz.logo_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={biz.logo_url} alt="Logo" style={{ height: 40, objectFit: 'contain' }} />
@@ -353,35 +352,38 @@ export function PaymentRequestView({
             <Lines text={biz.address} />
           </div>
 
-          <div style={{ textAlign: 'right', fontSize: 13, fontWeight: 300, marginTop: 12, paddingRight: 30 }}>
-            Date :<br />
-            {shortDate(data.date)}
-            <div style={{ fontSize: 9, color: '#888' }}>{number}</div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, margin: '14px 0 12px' }}>
+            <div style={{ fontSize: 21, fontWeight: 300, letterSpacing: 0.5 }}>FORM REQUEST PAYMENT</div>
+            <div style={{ textAlign: 'right', fontSize: 13, fontWeight: 300, lineHeight: 1.5 }}>
+              <div>
+                Date : <span style={{ fontWeight: 400 }}>{shortDate(data.date)}</span>
+              </div>
+              <div style={{ fontSize: 11, color: '#666' }}>{number}</div>
+            </div>
           </div>
-          <div style={{ textAlign: 'center', fontSize: 21, fontWeight: 300, letterSpacing: 0.5, margin: '2px 0 14px' }}>FORM REQUEST PAYMENT</div>
 
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontWeight: 300 }}>
             <thead>
-              <tr style={{ background: '#000', color: '#fff', fontSize: 17 }}>
-                <th style={{ textAlign: 'left', padding: '14px 4px', fontWeight: 300 }}>Description</th>
+              <tr style={{ background: '#000', color: '#fff', fontSize: 15 }}>
+                <th style={{ textAlign: 'left', padding: '10px 8px', fontWeight: 300 }}>Description</th>
                 <th style={{ width: 70, fontWeight: 300 }}>QTY</th>
-                <th style={{ width: 130, fontWeight: 300 }}>Price</th>
-                <th style={{ width: 130, fontWeight: 300 }}>Total</th>
+                <th style={{ width: 150, fontWeight: 300 }}>Price</th>
+                <th style={{ width: 150, fontWeight: 300 }}>Total</th>
               </tr>
             </thead>
             <tbody>{rows}</tbody>
           </table>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 24, marginTop: 16 }}>
-            <div style={{ width: '55%', border: '1.5px solid #111' }}>
-              <div style={{ background: '#000', color: '#fff', textAlign: 'center', fontWeight: 700, fontSize: 14, padding: 6 }}>NOTE</div>
-              <div style={{ padding: '14px 10px', fontSize: 17, fontWeight: 300, textAlign: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 32, marginTop: 18 }}>
+            <div style={{ width: '52%', border: '1.5px solid #111' }}>
+              <div style={{ background: '#000', color: '#fff', textAlign: 'center', fontWeight: 700, fontSize: 13, padding: '5px 6px', letterSpacing: 0.5 }}>NOTE</div>
+              <div style={{ padding: '10px 14px', fontSize: 15, fontWeight: 300, textAlign: 'center', lineHeight: 1.4 }}>
                 <Lines text={data.notes || ' '} />
               </div>
               {rek && (
                 <>
-                  <div style={{ background: '#000', color: '#fff', textAlign: 'center', fontWeight: 700, fontSize: 14, padding: 6 }}>REKENING TUJUAN</div>
-                  <div style={{ padding: '10px', fontSize: 15, fontWeight: 300, textAlign: 'center', lineHeight: 1.5 }}>
+                  <div style={{ background: '#000', color: '#fff', textAlign: 'center', fontWeight: 700, fontSize: 13, padding: '5px 6px', letterSpacing: 0.5 }}>REKENING TUJUAN</div>
+                  <div style={{ padding: '8px 14px', fontSize: 14, fontWeight: 300, textAlign: 'center', lineHeight: 1.5 }}>
                     <div>
                       {rek.bank && <strong style={{ fontWeight: 600 }}>{rek.bank}</strong>}
                       {rek.bank && rek.number && ' · '}
@@ -392,12 +394,24 @@ export function PaymentRequestView({
                 </>
               )}
             </div>
-            <div style={{ flex: 1, fontWeight: 300, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ flex: 1, fontWeight: 300, display: 'flex', flexDirection: 'column' }}>
               {sumRow('Subtotal', data.subtotal)}
               {sumRow(data.taxEnabled ? `Tax (${data.taxRate}%)` : 'Tax', data.taxAmount)}
               {(data.diskon > 0 || data.biayaLain === 0) && sumRow('Diskon', data.diskon)}
               {data.biayaLain > 0 && sumRow('Biaya Lainnya', data.biayaLain)}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 12, fontSize: 16, marginTop: 4 }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 150px',
+                  gap: 16,
+                  alignItems: 'baseline',
+                  fontSize: 16,
+                  fontWeight: 600,
+                  marginTop: 6,
+                  padding: '8px 8px 0 0',
+                  borderTop: '1.5px solid #111',
+                }}
+              >
                 <span>Grand Total</span>
                 <RpCell amount={data.total} size={16} />
               </div>
@@ -405,7 +419,8 @@ export function PaymentRequestView({
           </div>
         </div>
 
-        <div style={{ width: '34%', paddingTop: 30 }}>
+        {/* tanpa bukti transfer: kolom kanan hanya tampil di layar, saat cetak form memakai lebar penuh */}
+        <div className={proofUrl ? undefined : 'no-print'} style={{ width: '34%', paddingTop: 30 }}>
           {proofUrl ? (
             <div style={{ background: '#ddd', padding: 10 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
