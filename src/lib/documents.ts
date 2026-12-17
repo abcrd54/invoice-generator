@@ -255,6 +255,19 @@ export function isQuotation(type: Pick<DocumentType, 'slug'>): boolean {
   return type.slug === 'quotation';
 }
 
+/** Syarat penawaran default untuk quotation (menggantikan syarat invoice). */
+export const QUOTATION_TERMS = [
+  'This quotation is valid until the date stated above. Prices may change after this date.\nPenawaran ini berlaku hingga tanggal yang tertera di atas. Harga dapat berubah setelah tanggal tersebut.',
+  'Order will be processed and shipped after full payment is received.\nPesanan akan diproses dan dikirim setelah pembayaran diterima secara penuh.',
+  'Payment details will be provided on the invoice once the order is confirmed.\nInformasi pembayaran akan dicantumkan di invoice setelah pesanan dikonfirmasi.',
+  'The product includes a 6-month warranty for normal use.\nProduk memiliki garansi 6 bulan untuk pemakaian normal.',
+];
+
+/** Profil bisnis dengan syarat default yang sesuai jenis dokumen. */
+export function profileFor(type: Pick<DocumentType, 'slug'>, profile: BusinessProfile): BusinessProfile {
+  return isQuotation(type) ? { ...profile, default_terms: QUOTATION_TERMS } : profile;
+}
+
 function titleFor(type: DocumentType, data: DocumentData): string {
   if (type.layout === 'invoice') return (data as InvoiceData).billTo.name;
   if (type.layout === 'payment_request') return (data as PaymentRequestData).items.map((it) => it.description).join(', ');
@@ -385,7 +398,7 @@ export async function getDocumentByToken(db: SupabaseClient, token: string): Pro
 }
 
 export function normalizeFor(type: DocumentType, raw: unknown, profile: BusinessProfile): DocumentData {
-  if (type.layout === 'invoice') return normalizeInvoice(raw, profile);
+  if (type.layout === 'invoice') return normalizeInvoice(raw, profileFor(type, profile));
   if (type.layout === 'payment_request') return normalizePaymentRequest(raw, profile);
   return normalizeGeneric(raw, type);
 }
@@ -490,7 +503,7 @@ export async function convertQuotationToInvoice(
       diskonOngkir: q.diskonOngkir ?? 0,
       notes: q.notes ? `${q.notes}\n${ref}` : ref,
       payment: q.payment,
-      terms: q.terms,
+      // terms tidak disalin: invoice memakai syarat invoice default
     },
   });
   const quotation = type.statuses.some((s) => s.value === 'ACCEPTED')

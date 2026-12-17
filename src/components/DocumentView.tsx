@@ -96,10 +96,10 @@ function Notes({ notes }: { notes: string }) {
   );
 }
 
-function Signatures() {
+function Signatures({ labels = ['Penerima', 'Hormat Kami'] }: { labels?: string[] }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 20 }}>
-      {['Penerima', 'Hormat Kami'].map((l) => (
+      {labels.map((l) => (
         <div key={l} style={{ textAlign: 'center', width: 160 }}>
           <div style={{ borderTop: '1px solid #222', marginTop: 40, paddingTop: 4, fontSize: 11, color: '#555' }}>{l}</div>
         </div>
@@ -125,6 +125,7 @@ export function InvoiceView({
   biz,
   title = 'Invoice',
   dueLabel = 'Jatuh Tempo',
+  quotation = false,
 }: {
   number: string;
   status: string;
@@ -132,6 +133,8 @@ export function InvoiceView({
   biz: BusinessProfile;
   title?: string;
   dueLabel?: string;
+  /** quotation: tanpa blok rekening, syarat & tanda tangan versi penawaran */
+  quotation?: boolean;
 }) {
   const isPaid = status === 'PAID';
   const terms = (data.terms ?? []).filter(Boolean);
@@ -166,6 +169,11 @@ export function InvoiceView({
             <div style={{ border: '3px solid #222', padding: '6px 24px', fontSize: 22, fontWeight: 800, color: '#222', letterSpacing: 4, transform: 'rotate(-12deg)', borderRadius: 4 }}>
               LUNAS
             </div>
+          </div>
+        ) : quotation ? (
+          <div style={{ ...boxStyle, fontSize: 11, color: '#444' }}>
+            <strong style={{ display: 'block', marginBottom: 3, color: '#222' }}>Penawaran berlaku hingga</strong>
+            {formatDate(data.dueDate)}
           </div>
         ) : data.payment.bankName ? (
           <div style={{ ...boxStyle, fontSize: 11, color: '#444' }}>
@@ -228,7 +236,7 @@ export function InvoiceView({
         </div>
       )}
 
-      <Signatures />
+      <Signatures labels={quotation ? ['Disetujui oleh', 'Hormat Kami'] : undefined} />
     </Paper>
   );
 }
@@ -453,6 +461,7 @@ export function DocumentView(props: {
         biz={props.biz}
         title={quo ? 'Quotation' : 'Invoice'}
         dueLabel={quo ? 'Berlaku Hingga' : 'Jatuh Tempo'}
+        quotation={quo}
       />
     );
   }

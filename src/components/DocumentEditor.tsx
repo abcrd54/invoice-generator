@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { isQuotation, normalizeGeneric, normalizeInvoice, normalizePaymentRequest, shareUrl } from '@/lib/documents';
+import { isQuotation, normalizeGeneric, normalizeInvoice, normalizePaymentRequest, profileFor, shareUrl } from '@/lib/documents';
 import { formatRupiah, todayISO } from '@/lib/format';
 import type { BusinessProfile, DocumentRow, DocumentType, GenericData, InvoiceData, Party, PaymentRequestData } from '@/lib/types';
 import { DocumentView } from './DocumentView';
@@ -89,7 +89,7 @@ export function DocumentEditor({ type, profile, doc, proofUrl }: Props) {
     try {
       const p = payload();
       if (type.layout === 'invoice') {
-        return normalizeInvoice({ ...p, billTo: { ...billTo, name: billTo.name || '-' } }, profile);
+        return normalizeInvoice({ ...p, billTo: { ...billTo, name: billTo.name || '-' } }, profileFor(type, profile));
       }
       if (type.layout === 'payment_request') return normalizePaymentRequest(p, profile);
       const lenient = { ...type, fields: type.fields.map((f) => ({ ...f, required: false })) };
