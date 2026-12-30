@@ -41,3 +41,10 @@ npm run dev                  # http://localhost:3000
 - Link share `/p/<token>` untuk lihat & cetak tanpa login (token acak per dokumen), file PDF di `/p/<token>/pdf`.
 - Bot WhatsApp bawaan (Claude + WhatsApp Cloud API): minta dokumen lewat chat, PDF dikirim langsung ke WA.
 - API untuk agent: lihat [AGENT.md](AGENT.md).
+
+## Keep-alive Supabase
+
+Project Supabase paket gratis di-pause otomatis setelah beberapa hari tanpa aktivitas.
+`vercel.json` menjadwalkan Vercel Cron memanggil `/api/cron/keepalive` setiap hari
+pukul 08.00 WIB (01.00 UTC) untuk menjalankan satu query ringan ke database.
+Opsional: set env `CRON_SECRET` di Vercel supaya endpoint ini hanya bisa dipanggil oleh cron.
